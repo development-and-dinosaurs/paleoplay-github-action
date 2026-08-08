@@ -1,6 +1,6 @@
 FROM golang:1.23 as builder
 RUN go install github.com/mxschmitt/playwright-go/cmd/playwright@v0.6100.0
-RUN go install github.com/development-and-dinosaurs/paleoplay@v0.1.2
+RUN go install github.com/development-and-dinosaurs/paleoplay@v0.2.0
 
 FROM ubuntu:noble
 COPY --from=builder /go/bin/playwright /go/bin/paleoplay /
