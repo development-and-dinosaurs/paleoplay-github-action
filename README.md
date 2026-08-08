@@ -39,7 +39,7 @@ You can sign up for a Tinify account on the [TinyPNG Developers page](https://ti
 
 ```yaml
 - name: 🎮 Run Paleoplay
-  uses: development-and-dinosaurs/paleoplay-github-action@v1
+  uses: development-and-dinosaurs/paleoplay-github-action@v2
   with:
     user: <user>
     tinify_api_key: ${{ secrets.TINIFY_API_KEY }}
@@ -69,7 +69,7 @@ jobs:
         with:
           token: ${{ secrets.PAT }}
       - name: 🎮📷 Run Paleoplay
-        uses: development-and-dinosaurs/paleoplay-github-action@v1
+        uses: development-and-dinosaurs/paleoplay-github-action@v2
         with:
           user: <user>
           tinify_api_key: ${{ secrets.TINIFY_API_KEY }}
