@@ -4,10 +4,12 @@ GitHub Action for running the Paleoplay tool for your gamelog.
 
 ## Inputs
 
-| Input          | Description                          | Required | Default |
-| -------------- | ------------------------------------ | -------- | ------- |
-| user           | Steam user to pull screenshots from  | true     | n/a     |
-| tinify_api_key | Tinify API key for optimising images | true     | n/a     |
+| Input          | Description                                                        | Required | Default |
+| -------------- | ------------------------------------------------------------------ | -------- | ------- |
+| user           | Steam user to pull screenshots from                                  | true     | n/a     |
+| tinify_api_key | Tinify API key for optimising images                                 | true     | n/a     |
+| steam_api_key  | Steam Web API key for reading screenshots                            | true     | n/a     |
+| max_images     | Maximum images to compress in one run, rounded down to whole posts   | false    | 100     |
 
 ## Outputs
 
@@ -20,6 +22,10 @@ The Steam user is the vanity URL from your Steam profile
 ```
 https://steamcommunity.com/id/<user>/
 ```
+
+Screenshots are read through the Steam Web API, which needs a key. You can get one for free on the [Steam API key page](https://steamcommunity.com/dev/apikey).
+
+Posts are only written once a day is complete, so screenshots taken today are published on the next run after midnight UTC.
 
 ## Tinify
 
@@ -37,6 +43,7 @@ You can sign up for a Tinify account on the [TinyPNG Developers page](https://ti
   with:
     user: <user>
     tinify_api_key: ${{ secrets.TINIFY_API_KEY }}
+    steam_api_key: ${{ secrets.STEAM_API_KEY }}
 ```
 
 ### Full Workflow
@@ -66,6 +73,7 @@ jobs:
         with:
           user: <user>
           tinify_api_key: ${{ secrets.TINIFY_API_KEY }}
+          steam_api_key: ${{ secrets.STEAM_API_KEY }}
       - name: ⬆️ Push changes
         uses: stefanzweifel/git-auto-commit-action@v5
         with:

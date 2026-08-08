@@ -1,11 +1,9 @@
 FROM golang:1.23 as builder
-RUN go install github.com/mxschmitt/playwright-go/cmd/playwright@v0.6100.0
-RUN go install github.com/development-and-dinosaurs/paleoplay@v0.2.1
+RUN go install github.com/development-and-dinosaurs/paleoplay@v0.3.0
 
 FROM ubuntu:noble
-COPY --from=builder /go/bin/playwright /go/bin/paleoplay /
+COPY --from=builder /go/bin/paleoplay /
 RUN apt-get update && apt-get install -y ca-certificates tzdata \
-    && PLAYWRIGHT_DRIVER_PATH=/github/home/.cache/ /playwright install chromium --with-deps \
     && rm -rf /var/lib/apt/lists/*
 
 COPY --chmod=0755 entrypoint.sh /entrypoint.sh
