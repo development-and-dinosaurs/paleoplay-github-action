@@ -1,8 +1,66 @@
 #!/bin/bash
+set -uo pipefail
 
-echo "Running Paleoplay for ${INPUT_USER}"
-/paleoplay post \
-  --user "${INPUT_USER}" \
-  --tinify-api-key "${INPUT_TINIFY_API_KEY}" \
-  --steam-api-key "${INPUT_STEAM_API_KEY}" \
-  --max-images "${INPUT_MAX_IMAGES:-100}"
+status=0
+
+if [ -n "${INPUT_USER:-}" ]; then
+  echo "Running Paleoplay (Steam) for ${INPUT_USER}"
+  /paleoplay post \
+    --user "${INPUT_USER}" \
+    --tinify-api-key "${INPUT_TINIFY_API_KEY:-}" \
+    --steam-api-key "${INPUT_STEAM_API_KEY:-}" \
+    --max-images "${INPUT_MAX_IMAGES:-100}" || status=$?
+fi
+
+android_dir="${INPUT_ANDROID_DIR:-}"
+
+if [ -n "${INPUT_RCLONE_SOURCE:-}" ]; then
+  android_dir="${android_dir:-/tmp/paleoplay-android-inbox}"
+  mkdir -p "${android_dir}"
+
+  rclone_args=()
+  if [ -n "${INPUT_RCLONE_CONFIG:-}" ]; then
+    rclone_conf="/tmp/paleoplay-rclone.conf"
+    printf '%s\n' "${INPUT_RCLONE_CONFIG}" > "${rclone_conf}"
+    chmod 600 "${rclone_conf}"
+    rclone_args+=(--config "${rclone_conf}")
+  elif [ -n "${INPUT_RCLONE_GDRIVE_TOKEN:-}" ]; then
+    export RCLONE_CONFIG_GDRIVE_TYPE="drive"
+    export RCLONE_CONFIG_GDRIVE_TOKEN="${INPUT_RCLONE_GDRIVE_TOKEN}"
+  fi
+
+  echo "Syncing Android screenshots from ${INPUT_RCLONE_SOURCE} to ${android_dir}"
+  if ! rclone copy "${rclone_args[@]}" "${INPUT_RCLONE_SOURCE}" "${android_dir}"; then
+    echo "Failed to sync Android screenshots via rclone" >&2
+    exit 1
+  fi
+fi
+
+if [ -n "${android_dir}" ]; then
+  echo "Running Paleoplay (Android) on ${android_dir}"
+  android_args=(
+    --dir "${android_dir}"
+    --igdb-client-id "${INPUT_IGDB_CLIENT_ID:-}"
+    --igdb-client-secret "${INPUT_IGDB_CLIENT_SECRET:-}"
+    --overrides "${INPUT_ANDROID_OVERRIDES:-android-overrides.yaml}"
+    --max-images "${INPUT_MAX_IMAGES:-100}"
+  )
+  if [ -n "${INPUT_TINIFY_API_KEY:-}" ]; then
+    android_args+=(--tinify-api-key "${INPUT_TINIFY_API_KEY}")
+  fi
+  if [ "${INPUT_DRY_RUN:-false}" = "true" ]; then
+    android_args+=(--dry-run)
+  fi
+  if [ "${INPUT_INCLUDE_TODAY:-false}" = "true" ]; then
+    android_args+=(--include-today)
+  fi
+
+  /paleoplay android "${android_args[@]}" || status=$?
+fi
+
+if [ -z "${INPUT_USER:-}" ] && [ -z "${android_dir}" ]; then
+  echo "No source configured: set 'user' for Steam and/or 'android_dir'/'rclone_source' for Android." >&2
+  exit 1
+fi
+
+exit "${status}"

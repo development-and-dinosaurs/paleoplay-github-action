@@ -6,17 +6,47 @@ branding:
 inputs:
   user:
     description: Steam user to pull screenshots from
-    required: true
+    required: false
   tinify_api_key:
     description: Tinify API key for optimising images
-    required: true
+    required: false
   steam_api_key:
     description: Steam Web API key for reading screenshots
-    required: true
+    required: false
   max_images:
     description: Maximum images to compress in one run, rounded down to whole posts
     required: false
     default: "100"
+  android_dir:
+    description: Local directory containing Android screenshots
+    required: false
+  rclone_source:
+    description: Optional rclone remote path (e.g. gdrive:GamelogScreenshots) to sync Android screenshots from
+    required: false
+  rclone_gdrive_token:
+    description: Optional Google Drive rclone OAuth token JSON (used with rclone_source gdrive:...)
+    required: false
+  rclone_config:
+    description: Optional full rclone.conf contents for any rclone backend
+    required: false
+  igdb_client_id:
+    description: Twitch/IGDB Client ID for Android game metadata
+    required: false
+  igdb_client_secret:
+    description: Twitch/IGDB Client Secret for Android game metadata
+    required: false
+  android_overrides:
+    description: Optional path to YAML overrides file for Android package names
+    required: false
+    default: "android-overrides.yaml"
+  dry_run:
+    description: Set to "true" to dry-run Android posts without calling Tinify or writing files
+    required: false
+    default: "false"
+  include_today:
+    description: Set to "true" to include Android screenshots dated today
+    required: false
+    default: "false"
 runs:
   using: docker
   image: docker://developmentanddinosaurs/paleoplay-github-action:2
