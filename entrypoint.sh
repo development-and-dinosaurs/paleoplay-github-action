@@ -20,6 +20,8 @@ if [ -n "${INPUT_USER:-}" ]; then
   /paleoplay post "${steam_args[@]}" || status=$?
   echo "Syncing Steam playtime for ${INPUT_USER}"
   /paleoplay playtime --user "${INPUT_USER}" --steam-api-key "${INPUT_STEAM_API_KEY:-}" || status=$?
+  echo "Syncing Steam achievements for ${INPUT_USER}"
+  /paleoplay achievements --user "${INPUT_USER}" --steam-api-key "${INPUT_STEAM_API_KEY:-}" || status=$?
 fi
 
 android_dir="${INPUT_ANDROID_DIR:-}"
