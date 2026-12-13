@@ -19,7 +19,18 @@ if [ -n "${INPUT_USER:-}" ]; then
   fi
   /paleoplay post "${steam_args[@]}" || status=$?
   echo "Syncing Steam playtime for ${INPUT_USER}"
-  /paleoplay playtime --user "${INPUT_USER}" --steam-api-key "${INPUT_STEAM_API_KEY:-}" || status=$?
+  playtime_args=(
+    --user "${INPUT_USER}"
+    --steam-api-key "${INPUT_STEAM_API_KEY:-}"
+    --sync-games
+  )
+  if [ -n "${INPUT_IGDB_CLIENT_ID:-}" ] && [ -n "${INPUT_IGDB_CLIENT_SECRET:-}" ]; then
+    playtime_args+=(
+      --igdb-client-id "${INPUT_IGDB_CLIENT_ID}"
+      --igdb-client-secret "${INPUT_IGDB_CLIENT_SECRET}"
+    )
+  fi
+  /paleoplay playtime "${playtime_args[@]}" || status=$?
   echo "Syncing Steam achievements for ${INPUT_USER}"
   /paleoplay achievements --user "${INPUT_USER}" --steam-api-key "${INPUT_STEAM_API_KEY:-}" || status=$?
 fi
