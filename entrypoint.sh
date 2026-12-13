@@ -5,11 +5,19 @@ status=0
 
 if [ -n "${INPUT_USER:-}" ]; then
   echo "Running Paleoplay (Steam) for ${INPUT_USER}"
-  /paleoplay post \
-    --user "${INPUT_USER}" \
-    --tinify-api-key "${INPUT_TINIFY_API_KEY:-}" \
-    --steam-api-key "${INPUT_STEAM_API_KEY:-}" \
-    --max-images "${INPUT_MAX_IMAGES:-100}" || status=$?
+  steam_args=(
+    --user "${INPUT_USER}"
+    --tinify-api-key "${INPUT_TINIFY_API_KEY:-}"
+    --steam-api-key "${INPUT_STEAM_API_KEY:-}"
+    --max-images "${INPUT_MAX_IMAGES:-100}"
+  )
+  if [ -n "${INPUT_IGDB_CLIENT_ID:-}" ] && [ -n "${INPUT_IGDB_CLIENT_SECRET:-}" ]; then
+    steam_args+=(
+      --igdb-client-id "${INPUT_IGDB_CLIENT_ID}"
+      --igdb-client-secret "${INPUT_IGDB_CLIENT_SECRET}"
+    )
+  fi
+  /paleoplay post "${steam_args[@]}" || status=$?
 fi
 
 android_dir="${INPUT_ANDROID_DIR:-}"
