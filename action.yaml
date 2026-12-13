@@ -23,6 +23,9 @@ inputs:
   rclone_source:
     description: Optional rclone remote path (e.g. gdrive:GamelogScreenshots) to sync Android screenshots from
     required: false
+  rclone_takeout_source:
+    description: Optional rclone remote path (e.g. gdrive:Takeout) to sync Google Play Games Takeout zips from
+    required: false
   rclone_gdrive_token:
     description: Optional Google Drive rclone OAuth token JSON (used with rclone_source gdrive:...)
     required: false
