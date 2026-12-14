@@ -115,7 +115,41 @@ if [ -n "${INPUT_RCLONE_TAKEOUT_SOURCE:-}" ]; then
   fi
 fi
 
-if [ -z "${INPUT_USER:-}" ] && [ -z "${android_dir}" ] && [ -z "${INPUT_RCLONE_TAKEOUT_SOURCE:-}" ]; then
+if [ -n "${INPUT_RCLONE_USAGE_SOURCE:-}" ]; then
+  usage_dir="/tmp/paleoplay-android-usage"
+  mkdir -p "${usage_dir}"
+
+  rclone_args=()
+  if [ -n "${INPUT_RCLONE_CONFIG:-}" ]; then
+    rclone_conf="/tmp/paleoplay-rclone.conf"
+    printf '%s\n' "${INPUT_RCLONE_CONFIG}" > "${rclone_conf}"
+    chmod 600 "${rclone_conf}"
+    rclone_args+=(--config "${rclone_conf}")
+  elif [ -n "${INPUT_RCLONE_GDRIVE_TOKEN:-}" ]; then
+    export RCLONE_CONFIG_GDRIVE_TYPE="drive"
+    export RCLONE_CONFIG_GDRIVE_TOKEN="${INPUT_RCLONE_GDRIVE_TOKEN}"
+  fi
+
+  echo "Syncing Android daily usage from ${INPUT_RCLONE_USAGE_SOURCE} to ${usage_dir}"
+  if rclone copy --include "usage-*.json" "${rclone_args[@]}" "${INPUT_RCLONE_USAGE_SOURCE}" "${usage_dir}"; then
+    usage_args=(
+      --dir "${usage_dir}"
+      --overrides "${INPUT_ANDROID_OVERRIDES:-android-overrides.yaml}"
+    )
+    if [ -n "${INPUT_IGDB_CLIENT_ID:-}" ] && [ -n "${INPUT_IGDB_CLIENT_SECRET:-}" ]; then
+      usage_args+=(
+        --igdb-client-id "${INPUT_IGDB_CLIENT_ID}"
+        --igdb-client-secret "${INPUT_IGDB_CLIENT_SECRET}"
+      )
+    fi
+    /paleoplay android-usage "${usage_args[@]}" || status=$?
+  else
+    echo "Failed to sync Android daily usage via rclone" >&2
+    status=1
+  fi
+fi
+
+if [ -z "${INPUT_USER:-}" ] && [ -z "${android_dir}" ] && [ -z "${INPUT_RCLONE_TAKEOUT_SOURCE:-}" ] && [ -z "${INPUT_RCLONE_USAGE_SOURCE:-}" ]; then
   echo "No source configured: set 'user' for Steam and/or 'android_dir'/'rclone_source' for Android." >&2
   exit 1
 fi

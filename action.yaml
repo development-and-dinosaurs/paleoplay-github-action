@@ -26,6 +26,9 @@ inputs:
   rclone_takeout_source:
     description: Optional rclone remote path (e.g. gdrive:Takeout) to sync Google Play Games Takeout zips from
     required: false
+  rclone_usage_source:
+    description: Optional rclone remote path (e.g. gdrive:GamelogUsage) to sync daily Paleoplay Android usage-*.json files from
+    required: false
   rclone_gdrive_token:
     description: Optional Google Drive rclone OAuth token JSON (used with rclone_source gdrive:...)
     required: false
