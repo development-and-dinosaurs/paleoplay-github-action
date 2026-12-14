@@ -1,5 +1,5 @@
 FROM golang:1.23 as builder
-RUN go install github.com/development-and-dinosaurs/paleoplay@v0.12.0
+RUN go install github.com/development-and-dinosaurs/paleoplay@v0.12.1
 
 FROM ubuntu:noble
 COPY --from=builder /go/bin/paleoplay /
