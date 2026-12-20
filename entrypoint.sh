@@ -54,12 +54,14 @@ if [ -n "${INPUT_RCLONE_SOURCE:-}" ]; then
 
   echo "Syncing Android screenshots from ${INPUT_RCLONE_SOURCE} to ${android_dir}"
   if ! rclone copy "${rclone_args[@]}" "${INPUT_RCLONE_SOURCE}" "${android_dir}"; then
-    echo "Failed to sync Android screenshots via rclone" >&2
-    exit 1
+    # Record the failure but keep going, so the Takeout and usage steps still run.
+    echo "Failed to sync Android screenshots via rclone; skipping Android posts" >&2
+    status=1
+    skip_android=true
   fi
 fi
 
-if [ -n "${android_dir}" ]; then
+if [ -n "${android_dir}" ] && [ "${skip_android:-false}" != "true" ]; then
   echo "Running Paleoplay (Android) on ${android_dir}"
   android_args=(
     --dir "${android_dir}"
